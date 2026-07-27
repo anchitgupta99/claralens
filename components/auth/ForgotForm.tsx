@@ -17,7 +17,7 @@ export function ForgotForm() {
         </div>
         <h2 className="mt-4 text-[20px] font-bold text-title">Check your email</h2>
         <p className="mt-2 text-[13px] text-body">
-          If an account exists, we've sent a reset link.
+          If an account exists, we&apos;ve sent a reset link.
         </p>
         <Link
           href="/signin"
@@ -33,7 +33,7 @@ export function ForgotForm() {
     <div>
       <h2 className="text-[22px] font-bold tracking-[-0.3px] text-title">Reset password</h2>
       <p className="mt-1 text-[13px] text-body">
-        Enter your email and we'll send a reset link.
+        Enter your email and we&apos;ll send a reset link.
       </p>
       <form
         onSubmit={(e) => {
@@ -45,7 +45,7 @@ export function ForgotForm() {
         <Field label="Work email">
           <TextInput type="email" placeholder="you@company.com" />
         </Field>
-        <Button type="submit" variant="accent" className="mt-1 w-full justify-center">
+        <Button type="submit" variant="brand" className="mt-1 w-full justify-center">
           Send reset link
         </Button>
       </form>

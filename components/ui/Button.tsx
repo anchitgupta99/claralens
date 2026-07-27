@@ -2,7 +2,7 @@ import Link from "next/link";
 import { clsx } from "@/lib/clsx";
 import { Icon } from "@/components/ui/Icon";
 
-type Variant = "primary" | "ghost" | "accent";
+type Variant = "primary" | "ghost" | "brand";
 type Size = "md" | "sm";
 
 const base =
@@ -11,7 +11,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-navy text-white shadow-e1 hover:bg-navy-hover",
   ghost: "border border-border bg-white text-navy hover:bg-muted",
-  accent: "bg-primary text-white shadow-e1 hover:opacity-90",
+  brand: "bg-primary text-white shadow-e1 hover:opacity-90",
 };
 
 const sizes: Record<Size, string> = {

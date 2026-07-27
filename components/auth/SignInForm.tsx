@@ -47,7 +47,7 @@ export function SignInForm() {
             Forgot password?
           </Link>
         </div>
-        <Button type="submit" variant="accent" className="w-full justify-center">
+        <Button type="submit" variant="brand" className="w-full justify-center">
           Sign in
         </Button>
       </form>

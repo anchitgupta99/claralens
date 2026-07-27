@@ -23,7 +23,7 @@ export function AcceptInviteForm({ invite }: { invite: Invite }) {
       <div className="mb-5 flex items-center gap-2.5">
         <Icon name="mark_email_read" size={22} className="text-primary" />
         <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">
-          You're invited
+          You&apos;re invited
         </span>
       </div>
 
@@ -41,12 +41,17 @@ export function AcceptInviteForm({ invite }: { invite: Invite }) {
           <TextInput placeholder="Your name" />
         </Field>
         <Field label="Email">
-          <TextInput type="email" defaultValue={invite.email} readOnly className="bg-muted text-faint" />
+          <TextInput
+            type="email"
+            defaultValue={invite.email}
+            readOnly
+            className="read-only:bg-muted read-only:text-faint"
+          />
         </Field>
         <Field label="Create password">
           <TextInput type="password" placeholder="••••••••" defaultValue="demo" />
         </Field>
-        <Button type="submit" variant="accent" className="mt-1 w-full justify-center">
+        <Button type="submit" variant="brand" className="mt-1 w-full justify-center">
           Join workspace
         </Button>
       </form>

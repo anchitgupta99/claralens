@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { Header } from "@/components/shell/Header";
 
+const AUTH_PREFIXES = ["/signin", "/platform", "/invite", "/forgot", "/reset"];
+
 /**
  * Chooses the chrome for a route. The docs site (`/docs`) is a standalone
  * surface with its own header + sidebar (see components/docs), so it opts out
@@ -11,7 +13,6 @@ import { Header } from "@/components/shell/Header";
  */
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const AUTH_PREFIXES = ["/signin", "/platform", "/invite", "/forgot", "/reset"];
   const bare =
     pathname === "/docs" ||
     pathname.startsWith("/docs/") ||

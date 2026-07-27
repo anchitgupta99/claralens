@@ -19,7 +19,11 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   // Hydrate from localStorage after mount (avoids SSR/client mismatch).
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "firstrun") setMode("firstrun");
+    if (saved === "firstrun") {
+      // Reading localStorage must happen post-mount to avoid an SSR/client hydration mismatch.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMode("firstrun");
+    }
   }, []);
 
   function persist(next: OnboardingMode) {
