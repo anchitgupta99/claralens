@@ -11,7 +11,11 @@ import { Header } from "@/components/shell/Header";
  */
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const bare = pathname === "/docs" || pathname.startsWith("/docs/");
+  const AUTH_PREFIXES = ["/signin", "/platform", "/invite", "/forgot", "/reset"];
+  const bare =
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/") ||
+    AUTH_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if (bare) return <>{children}</>;
 
