@@ -238,3 +238,23 @@ export interface TextEvaluation extends EvaluationBase {
 }
 
 export type EvaluationRecord = VoiceEvaluation | TextEvaluation;
+
+// ---- Onboarding / auth (Phase 1) ----
+export type OnboardingMode = "normal" | "firstrun";
+
+export type DemoPersona = {
+  id: "returning-admin" | "new-admin" | "invite";
+  label: string;
+  desc: string;
+  icon: string;
+};
+
+export type Invite = {
+  token: string;
+  workspace: string;
+  inviterName: string;
+  role: "Admin" | "QA Manager" | "Auditor";
+  email: string;
+  /** first admin of a fresh tenant → onboarding checklist; teammate → populated Home */
+  firstAdmin: boolean;
+};
