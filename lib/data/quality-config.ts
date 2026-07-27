@@ -1,47 +1,9 @@
-import type { Actor, Channel } from "@/lib/types";
 import type { ChipTone } from "@/lib/format";
 
 export const ALL_TEMPLATE_NAMES = [
   "Collections v4", "Outbound Sales v2", "Support v3", "Support Bot v3",
   "Collections Text v1", "Support Email v1", "Support Bot Text v1",
 ];
-
-export interface AssignmentDefault {
-  channel: Channel;
-  actor: Actor;
-  template: string;
-}
-export interface AssignmentRow {
-  unit: string;
-  type: "Campaign" | "Bot";
-  channel: Channel;
-  actor: Actor;
-  template: string;
-}
-
-export const ASSIGNMENTS: {
-  defaults: AssignmentDefault[];
-  rows: AssignmentRow[];
-} = {
-  defaults: [
-    { channel: "voice", actor: "human", template: "Support v3" },
-    { channel: "voice", actor: "bot", template: "Support Bot v3" },
-    { channel: "whatsapp", actor: "human", template: "Collections Text v1" },
-    { channel: "whatsapp", actor: "bot", template: "Support Bot Text v1" },
-    { channel: "sms", actor: "bot", template: "Support Bot Text v1" },
-    { channel: "email", actor: "human", template: "Support Email v1" },
-  ],
-  rows: [
-    { unit: "Collections · HDFC", type: "Campaign", channel: "voice", actor: "human", template: "Collections v4" },
-    { unit: "Collections · HDFC", type: "Campaign", channel: "whatsapp", actor: "human", template: "Collections Text v1" },
-    { unit: "Sales · Airtel Postpaid", type: "Campaign", channel: "voice", actor: "human", template: "Outbound Sales v2" },
-    { unit: "Support · ICICI", type: "Campaign", channel: "voice", actor: "human", template: "Support v3" },
-    { unit: "Support · ICICI", type: "Campaign", channel: "email", actor: "human", template: "Support Email v1" },
-    { unit: "AssistAI", type: "Bot", channel: "voice", actor: "bot", template: "Support Bot v3" },
-    { unit: "AssistAI", type: "Bot", channel: "whatsapp", actor: "bot", template: "Support Bot Text v1" },
-    { unit: "AssistAI", type: "Bot", channel: "sms", actor: "bot", template: "" },
-  ],
-};
 
 export interface SamplingRule {
   scope: string;

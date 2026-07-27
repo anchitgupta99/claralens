@@ -40,6 +40,7 @@ export interface Interaction {
   date: string;
   dur: string;
   lang: string;
+  assignment?: string; // name of the assignment that produced this evaluation
 }
 
 export interface NavItem {
@@ -58,6 +59,7 @@ export interface NavGroup {
 
 export interface CurrentUser {
   name: string;
+  email: string;
   role: string;
   initials: string;
   client: string;

@@ -40,10 +40,17 @@ export const NAV: NavGroup[] = [
         live: true,
       },
       {
-        id: "data",
-        label: "Data & Ingestion",
-        icon: "cloud_upload",
-        href: "/data",
+        id: "assignment",
+        label: "Assignment",
+        icon: "assignment_turned_in",
+        href: "/assignment",
+        live: true,
+      },
+      {
+        id: "batches",
+        label: "Batches",
+        icon: "dataset",
+        href: "/batches",
         live: true,
       },
       {
@@ -59,6 +66,7 @@ export const NAV: NavGroup[] = [
 
 export const CURRENT_USER: CurrentUser = {
   name: "Priya Menon",
+  email: "priya.menon@claritel.ai",
   role: "QA Manager",
   initials: "PM",
   client: "All clients",

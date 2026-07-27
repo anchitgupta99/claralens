@@ -24,6 +24,7 @@ interface Filters {
   channel: Channel | null;
   actor: Actor | null;
   status: InteractionStatus | null;
+  assignment: string | null;
   ztp: boolean;
   dateRange: DateRange;
   q: string;
@@ -33,6 +34,7 @@ const EMPTY: Filters = {
   channel: null,
   actor: null,
   status: null,
+  assignment: null,
   ztp: false,
   dateRange: "all",
   q: "",
@@ -121,12 +123,18 @@ export function InteractionsTable({
     return () => document.removeEventListener("click", onDoc);
   }, [open]);
 
+  const assignmentOptions = useMemo(
+    () => Array.from(new Set(interactions.map((r) => r.assignment).filter(Boolean))) as string[],
+    [interactions],
+  );
+
   const rows = useMemo(() => {
     const q = filters.q.toLowerCase();
     return interactions.filter((r) => {
       if (filters.channel && r.channel !== filters.channel) return false;
       if (filters.actor && r.actor !== filters.actor) return false;
       if (filters.status && r.status !== filters.status) return false;
+      if (filters.assignment && r.assignment !== filters.assignment) return false;
       if (filters.ztp && !r.ztp) return false;
       if (
         filters.dateRange !== "all" &&
@@ -143,6 +151,7 @@ export function InteractionsTable({
     (filters.channel ? 1 : 0) +
     (filters.actor ? 1 : 0) +
     (filters.status ? 1 : 0) +
+    (filters.assignment ? 1 : 0) +
     (filters.ztp ? 1 : 0) +
     (filters.dateRange !== "all" ? 1 : 0);
 
@@ -255,6 +264,20 @@ export function InteractionsTable({
                   />
                 ))}
               </FilterGroup>
+
+              {assignmentOptions.length > 0 && (
+                <FilterGroup label="Assignment">
+                  {assignmentOptions.map((a) => (
+                    <FilterPill
+                      key={a}
+                      active={filters.assignment === a}
+                      icon="assignment_turned_in"
+                      label={a}
+                      onClick={() => toggle("assignment", a)}
+                    />
+                  ))}
+                </FilterGroup>
+              )}
 
               <FilterGroup label="Zero-tolerance">
                 <FilterPill

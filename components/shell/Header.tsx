@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui/Icon";
+import { ProfileMenu } from "@/components/shell/ProfileMenu";
 import { CURRENT_USER } from "@/lib/data/nav";
 
 export function Header() {
@@ -31,15 +32,7 @@ export function Header() {
         <span className="absolute right-[9px] top-2 size-2 rounded-full border-2 border-header bg-red-fg" />
       </button>
 
-      <div className="grid size-[38px] place-items-center rounded-full bg-navy text-[13px] font-bold text-white">
-        {CURRENT_USER.initials}
-      </div>
-      <div className="flex flex-col leading-[1.15]">
-        <b className="text-[13px] text-navy">{CURRENT_USER.name}</b>
-        <span className="text-[11px] font-medium text-table-purple">
-          {CURRENT_USER.role}
-        </span>
-      </div>
+      <ProfileMenu user={CURRENT_USER} />
     </header>
   );
 }

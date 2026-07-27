@@ -14,8 +14,10 @@ import {
   USERS, ROLE_TONE, INTEGRATIONS, ALERT_RULES, RETENTION, AUDIT_LOG, BRANDING,
   type User,
 } from "@/lib/data/admin";
+import { SOURCES } from "@/lib/data/ingestion";
 
 const TABS: TabDef[] = [
+  { id: "connections", label: "Connections", icon: "cable" },
   { id: "users", label: "Users & roles", icon: "group" },
   { id: "integrations", label: "Integrations", icon: "hub" },
   { id: "notifications", label: "Notifications", icon: "notifications" },
@@ -28,12 +30,20 @@ const USER_STATUS: Record<User["status"], [ChipTone, string]> = {
   active: ["green", "Active"], invited: ["amber", "Invited"], suspended: ["red", "Suspended"],
 };
 
+const SRC_STATUS: Record<string, [ChipTone, string, string]> = {
+  connected: ["green", "Connected", "cloud_done"],
+  degraded: ["amber", "Degraded", "cloud_queue"],
+  error: ["red", "Error", "cloud_off"],
+};
+const SRC_DOT: Record<string, string> = { connected: "bg-green-fg", degraded: "bg-amber-fg", error: "bg-red-fg" };
+
 export function AdminView() {
-  const [tab, setTab] = useState("users");
+  const [tab, setTab] = useState("connections");
   return (
     <>
-      <PageHead title="Admin" sub="Tenant-level users, integrations, policies, and the audit trail" />
+      <PageHead title="Admin" sub="Connections, users, integrations, policies, and the audit trail" />
       <SubTabs tabs={TABS} active={tab} onChange={setTab} />
+      {tab === "connections" && <Connections />}
       {tab === "users" && <Users />}
       {tab === "integrations" && <Integrations />}
       {tab === "notifications" && <Notifications />}
@@ -49,6 +59,47 @@ function Avatar({ name, className }: { name: string; className?: string }) {
     <div className={`grid size-9 shrink-0 place-items-center rounded-full bg-navy text-[12px] font-bold text-white ${className || ""}`}>
       {name.split(" ").map((x) => x[0]).slice(0, 2).join("")}
     </div>
+  );
+}
+
+function Connections() {
+  const toast = useToast();
+  return (
+    <>
+      <Hint icon="cable" className="mb-3.5">Connect dialers, cloud telephony, and bot platforms. Connecting only <b>brings data in</b> — evaluation happens later, when you assign a template to a batch.</Hint>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {SOURCES.map((s) => {
+          const st = SRC_STATUS[s.status];
+          return (
+            <div key={s.name} className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-4 shadow-e1">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className={`mt-1 size-2.5 shrink-0 rounded-full ${SRC_DOT[s.status]}`} />
+                  <div>
+                    <div className="text-[14px] font-bold text-title">{s.name}</div>
+                    <div className="mt-0.5 text-xs text-body">{s.type}</div>
+                  </div>
+                </div>
+                <Chip tone={st[0]} icon={st[2]}>{st[1]}</Chip>
+              </div>
+              <div className="flex gap-4 text-[11px] text-faint">
+                <span className="flex items-center gap-1"><Icon name="schedule" size={14} />synced {s.lastSync}</span>
+                <span className="flex items-center gap-1"><Icon name="show_chart" size={14} />{s.volume}</span>
+              </div>
+              {s.detail && <Hint icon="info" tone={s.status === "error" ? "red" : "amber"}>{s.detail}</Hint>}
+              <div className="flex gap-2">
+                {s.status === "error" ? (
+                  <button onClick={() => toast("Reconnecting source (prototype)", "sync")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="sync" size={16} />Reconnect</button>
+                ) : (
+                  <button onClick={() => toast(`Syncing ${s.name} (prototype)`, "sync")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-bold text-navy hover:bg-muted"><Icon name="sync" size={16} />Sync now</button>
+                )}
+                <button onClick={() => toast("Connection test passed (prototype)", "check_circle")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-bold text-navy hover:bg-muted"><Icon name="wifi_tethering" size={16} />Test</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
