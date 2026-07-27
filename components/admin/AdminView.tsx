@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { PageHead } from "@/components/ui/PageHead";
-import { Card, CardHead } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import { SubTabs, type TabDef } from "@/components/ui/SubTabs";
@@ -11,7 +10,7 @@ import { Modal, Field, Select, TextInput } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import type { ChipTone } from "@/lib/format";
 import {
-  USERS, ROLE_TONE, INTEGRATIONS, ALERT_RULES, RETENTION, AUDIT_LOG, BRANDING,
+  USERS, ROLE_TONE, INTEGRATIONS, ALERT_RULES, AUDIT_LOG,
   type User,
 } from "@/lib/data/admin";
 import { SOURCES } from "@/lib/data/ingestion";
@@ -21,9 +20,7 @@ const TABS: TabDef[] = [
   { id: "users", label: "Users & roles", icon: "group" },
   { id: "integrations", label: "Integrations", icon: "hub" },
   { id: "notifications", label: "Notifications", icon: "notifications" },
-  { id: "retention", label: "Retention", icon: "schedule" },
   { id: "audit", label: "Audit log", icon: "history_edu" },
-  { id: "branding", label: "Branding", icon: "palette" },
 ];
 
 const USER_STATUS: Record<User["status"], [ChipTone, string]> = {
@@ -47,9 +44,7 @@ export function AdminView() {
       {tab === "users" && <Users />}
       {tab === "integrations" && <Integrations />}
       {tab === "notifications" && <Notifications />}
-      {tab === "retention" && <Retention />}
       {tab === "audit" && <Audit />}
-      {tab === "branding" && <Branding />}
     </>
   );
 }
@@ -215,34 +210,6 @@ function Notifications() {
   );
 }
 
-function Retention() {
-  const toast = useToast();
-  const r = RETENTION;
-  const rows: [string, string, React.ReactNode][] = [
-    ["Call recordings", "Deleted after this period", <Select key="1" options={["90 days", "180 days", "365 days", "Retain indefinitely"]} defaultValue={r.recordings} className="max-w-[200px]" />],
-    ["Transcripts", "Deleted after this period", <Select key="2" options={["180 days", "365 days", "730 days", "Retain indefinitely"]} defaultValue={r.transcripts} className="max-w-[200px]" />],
-    ["Evaluations & scores", "Kept for trend + audit", <Select key="3" options={["Retained indefinitely", "730 days", "365 days"]} defaultValue={r.evaluations} className="max-w-[200px]" />],
-    ["PII redaction", "Mask card/PAN/Aadhaar in transcripts", <Switch key="4" defaultOn={r.piiRedaction} label onChange={(v) => toast(`PII redaction ${v ? "on" : "off"} (prototype)`, "shield")} />],
-    ["Right to erasure", "Honour customer deletion requests", <Switch key="5" defaultOn={r.rightToErasure} label onChange={(v) => toast(`Right to erasure ${v ? "on" : "off"} (prototype)`, "delete")} />],
-  ];
-  return (
-    <Card className="max-w-[680px]">
-      <CardHead title="Data retention policy" />
-      <div>
-        {rows.map(([label, sub, control]) => (
-          <div key={label} className="flex items-center justify-between gap-4 border-t border-divider px-5 py-3.5">
-            <div><div className="text-[13px] font-semibold text-title">{label}</div><div className="mt-px text-xs text-body">{sub}</div></div>
-            {control}
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-end border-t border-divider px-5 py-3.5">
-        <button onClick={() => toast("Retention policy saved (prototype)", "save")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="save" size={16} />Save policy</button>
-      </div>
-    </Card>
-  );
-}
-
 function Audit() {
   const toast = useToast();
   return (
@@ -265,44 +232,5 @@ function Audit() {
         </table>
       </TableCard>
     </>
-  );
-}
-
-function Branding() {
-  const toast = useToast();
-  const b = BRANDING;
-  const [accent, setAccent] = useState(b.accent);
-  return (
-    <Card className="max-w-[680px]">
-      <CardHead title="Branding" />
-      <div className="px-5 py-5">
-        <Field label="Product name"><TextInput defaultValue={b.product} /></Field>
-        <Field label="Accent color">
-          <div className="flex gap-2.5">
-            {b.accents.map((col) => (
-              <button key={col} onClick={() => setAccent(col)} className={`size-8 rounded-lg ${accent === col ? "ring-2 ring-navy ring-offset-2" : ""}`} style={{ background: col }} />
-            ))}
-          </div>
-        </Field>
-        <Field label="Logo">
-          <div onClick={() => toast("Logo upload (prototype)", "image")} className="grid cursor-pointer place-items-center gap-1 rounded-xl border-2 border-dashed border-secondary bg-white/60 px-6 py-6 text-center text-[13px] font-medium text-body hover:bg-wash">
-            <Icon name="add_photo_alternate" size={24} className="text-primary" />Upload logo (SVG / PNG)
-          </div>
-        </Field>
-        <Field label="Preview">
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-wash p-4">
-            <div className="size-9 rounded-[10px]" style={{ background: accent }} />
-            <div className="flex-1">
-              <div className="text-sm font-bold text-navy">{b.product}</div>
-              <div className="text-[10px] uppercase tracking-[0.5px] text-faint">Quality Intelligence</div>
-            </div>
-            <button className="rounded-lg px-3 py-1.5 text-xs font-bold text-white" style={{ background: accent }}>Sample button</button>
-          </div>
-        </Field>
-      </div>
-      <div className="flex justify-end border-t border-divider px-5 py-3.5">
-        <button onClick={() => toast("Branding saved (prototype)", "save")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="save" size={16} />Save branding</button>
-      </div>
-    </Card>
   );
 }

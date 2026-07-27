@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto, Roboto_Mono } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/shell/Sidebar";
-import { Header } from "@/components/shell/Header";
+import { AppFrame } from "@/components/shell/AppFrame";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const roboto = Roboto({
@@ -40,17 +39,7 @@ export default function RootLayout({
       </head>
       <body>
         <ToastProvider>
-          <div className="flex min-h-screen bg-shell">
-            <Sidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <Header />
-              <main className="flex-1 bg-wash">
-                <div className="mx-auto w-full max-w-[1400px] px-6 pb-12 pt-5">
-                  {children}
-                </div>
-              </main>
-            </div>
-          </div>
+          <AppFrame>{children}</AppFrame>
         </ToastProvider>
       </body>
     </html>

@@ -63,6 +63,32 @@ export const PLAYGROUND_SETS = [
   { id: "ztp-flagged", label: "All ZTP-flagged this month", n: 212 },
 ];
 
+/** A fresh, unsaved draft — authored via "New detector", starts as an observing Moment. */
+export function blankDetector(owner: string): Detector {
+  const cond = () => ({ def: "", ph: [] as string[] });
+  return {
+    id: "new",
+    name: "",
+    ver: "v1",
+    type: "instr",
+    ch: ["voice"],
+    actor: ["human"],
+    tags: [],
+    usedIn: 0,
+    fires: 0,
+    orr: 0,
+    last: "never",
+    lastDays: 999,
+    state: "draft",
+    owner,
+    assigned: false,
+    pass: cond(),
+    fail: cond(),
+    na: cond(),
+    history: [],
+  };
+}
+
 export type HealthFlag = "unused" | "stale" | "unreliable" | "overlapping";
 
 export function detectorHealth(d: Detector): HealthFlag[] {

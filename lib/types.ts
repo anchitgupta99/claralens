@@ -65,6 +65,36 @@ export interface CurrentUser {
   client: string;
 }
 
+// ---- Profile (the current user's own account page) ----
+export interface NotificationPref {
+  id: string;
+  label: string;
+  desc: string;
+  on: boolean;
+}
+export interface UserProfile {
+  displayName: string;
+  jobTitle: string;
+  timezone: string;
+  twoFactor: boolean;
+  notifications: NotificationPref[];
+}
+
+// ---- Documentation site (/docs) ----
+export type DocStatus = "published" | "stub";
+export interface DocArticle {
+  slug: string;
+  title: string;
+  status: DocStatus;
+  /** Canonical path. Introduction lives at /docs; the rest at /docs/<slug>. */
+  href: string;
+}
+export interface DocCategory {
+  id: string;
+  title: string;
+  articles: DocArticle[];
+}
+
 // ---- Home ----
 export interface HomeMetric {
   label: string;

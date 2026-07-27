@@ -1,19 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { clsx } from "@/lib/clsx";
 import type { CurrentUser } from "@/lib/types";
 
-const ITEMS: {
+interface MenuItem {
   id: string;
   label: string;
   icon: string;
+  href?: string; // internal route (client navigation)
+  external?: boolean; // open href in a new tab
   danger?: boolean;
-}[] = [
-  { id: "profile", label: "Profile", icon: "person" },
-  { id: "billing", label: "Billing", icon: "receipt_long" },
-  { id: "logout", label: "Logout", icon: "logout", danger: true },
+}
+
+/** Grouped with dividers between groups: account · help · session. */
+const GROUPS: MenuItem[][] = [
+  [
+    { id: "profile", label: "Profile", icon: "person", href: "/profile" },
+    { id: "billing", label: "Billing", icon: "receipt_long" },
+  ],
+  [
+    {
+      id: "documentation",
+      label: "Documentation",
+      icon: "menu_book",
+      href: "/docs",
+      external: true,
+    },
+  ],
+  [{ id: "logout", label: "Logout", icon: "logout", danger: true }],
 ];
 
 export function ProfileMenu({ user }: { user: CurrentUser }) {
@@ -88,21 +105,48 @@ export function ProfileMenu({ user }: { user: CurrentUser }) {
             </span>
           </div>
 
-          <div className="border-t border-divider py-1.5">
-            {ITEMS.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setOpen(false)}
-                className={clsx(
+          {GROUPS.map((group, gi) => (
+            <div key={gi} className="border-t border-divider py-1.5">
+              {group.map((item) => {
+                const cls = clsx(
                   "flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] font-medium hover:bg-muted",
                   item.danger ? "text-red-fg" : "text-body",
-                )}
-              >
-                <Icon name={item.icon} size={18} />
-                {item.label}
-              </button>
-            ))}
-          </div>
+                );
+                if (item.href) {
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      target={item.external ? "_blank" : undefined}
+                      rel={item.external ? "noopener noreferrer" : undefined}
+                      onClick={() => setOpen(false)}
+                      className={cls}
+                    >
+                      <Icon name={item.icon} size={18} />
+                      <span className="flex-1">{item.label}</span>
+                      {item.external && (
+                        <Icon
+                          name="open_in_new"
+                          size={15}
+                          className="text-faint"
+                        />
+                      )}
+                    </Link>
+                  );
+                }
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setOpen(false)}
+                    className={cls}
+                  >
+                    <Icon name={item.icon} size={18} />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
       )}
     </div>

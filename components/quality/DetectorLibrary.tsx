@@ -9,7 +9,8 @@ import { DetectorTypeChip, ScopeBadges, StateChip, HealthChips } from "@/compone
 import { DetectorDrawer } from "@/components/quality/DetectorDrawer";
 import { Playground } from "@/components/quality/Playground";
 import { ImportWizard } from "@/components/quality/ImportWizard";
-import { DETECTORS, DETECTOR_TOTAL, OVERRIDE_THRESHOLD, detectorHealth, type Detector, type HealthFlag } from "@/lib/data/detectors";
+import { DETECTORS, DETECTOR_TOTAL, OVERRIDE_THRESHOLD, detectorHealth, blankDetector, type Detector, type HealthFlag } from "@/lib/data/detectors";
+import { CURRENT_USER } from "@/lib/data/nav";
 import type { DetectorType } from "@/lib/types";
 
 interface Filter {
@@ -44,6 +45,7 @@ export function DetectorLibrary() {
   const [filter, setFilter] = useState<Filter>(EMPTY_FILTER);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [openDet, setOpenDet] = useState<Detector | null>(null);
+  const [newDet, setNewDet] = useState<Detector | null>(null);
   const [pgDet, setPgDet] = useState<Detector | null>(null);
   const [showImport, setShowImport] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
@@ -91,7 +93,7 @@ export function DetectorLibrary() {
         </div>
         <div className="flex-1" />
         <button onClick={() => setShowImport(true)} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-bold text-navy hover:bg-muted"><Icon name="upload" size={16} />Import detectors</button>
-        <button onClick={() => toast("New detector authoring (prototype)", "add")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="add" size={16} />New detector</button>
+        <button onClick={() => setNewDet(blankDetector(CURRENT_USER.name))} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="add" size={16} />New detector</button>
 
         {/* more filters */}
         <div className="relative" ref={filterRef}>
@@ -184,6 +186,7 @@ export function DetectorLibrary() {
       </TableCard>
 
       {openDet && <DetectorDrawer detector={openDet} onClose={() => setOpenDet(null)} onPlayground={(d) => { setOpenDet(null); setPgDet(d); }} />}
+      {newDet && <DetectorDrawer detector={newDet} isNew onClose={() => setNewDet(null)} onPlayground={(d) => { setNewDet(null); setPgDet(d); }} />}
       {pgDet && <Playground detector={pgDet} onClose={() => setPgDet(null)} />}
       {showImport && <ImportWizard onClose={() => setShowImport(false)} />}
     </>

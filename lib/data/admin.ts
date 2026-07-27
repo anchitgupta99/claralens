@@ -66,14 +66,6 @@ export const ALERT_RULES: AlertRule[] = [
   { event: "Not-evaluable rate > 10%", channel: ["Email"], to: "QA Managers, Admin", on: true },
 ];
 
-export const RETENTION = {
-  recordings: "180 days",
-  transcripts: "365 days",
-  evaluations: "Retained indefinitely",
-  piiRedaction: true,
-  rightToErasure: true,
-};
-
 export const AUDIT_LOG: AuditEntry[] = [
   { actor: "Priya Menon", action: "Edited template", target: "Collections v4 → v5", when: "23 Jul 10:04", ip: "10.2.14.7" },
   { actor: "System", action: "Auto-fail (ZTP)", target: "IX-90412", when: "23 Jul 10:49", ip: "—" },
@@ -84,9 +76,3 @@ export const AUDIT_LOG: AuditEntry[] = [
   { actor: "Rajesh Pillai", action: "Exported report", target: "Exec summary · July", when: "21 Jul 16:22", ip: "49.36.x.x" },
   { actor: "Priya Menon", action: "Suspended user", target: "sana.roy@claritel.ai", when: "21 Jul 11:05", ip: "10.2.14.7" },
 ];
-
-export const BRANDING = {
-  product: "Claralens",
-  accent: "#7c6cd6",
-  accents: ["#7c6cd6", "#1b1b3c", "#0082c3", "#2d874e", "#c2750a"],
-};
