@@ -3,6 +3,7 @@ import { Roboto, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { AppFrame } from "@/components/shell/AppFrame";
 import { ToastProvider } from "@/components/ui/Toast";
+import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -39,7 +40,9 @@ export default function RootLayout({
       </head>
       <body>
         <ToastProvider>
-          <AppFrame>{children}</AppFrame>
+          <OnboardingProvider>
+            <AppFrame>{children}</AppFrame>
+          </OnboardingProvider>
         </ToastProvider>
       </body>
     </html>
