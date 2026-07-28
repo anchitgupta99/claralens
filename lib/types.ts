@@ -249,11 +249,13 @@ export type DemoPersona = {
   icon: string;
 };
 
+export type Role = "Admin" | "QA Manager" | "Auditor";
+
 export type Invite = {
   token: string;
   workspace: string;
   inviterName: string;
-  role: "Admin" | "QA Manager" | "Auditor";
+  role: Role;
   email: string;
   /** first admin of a fresh tenant → onboarding checklist; teammate → populated Home */
   firstAdmin: boolean;

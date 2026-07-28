@@ -5,7 +5,7 @@ export interface Tenant {
   plan: "Enterprise" | "Growth" | "Trial";
   vol: string;
   users: number;
-  status: "active" | "trial" | "provisioning" | "suspended";
+  status: "active" | "trial" | "provisioning" | "suspended" | "pending";
   since: string;
   usage: number;
 }
@@ -24,6 +24,7 @@ export const TENANT_STATUS: Record<Tenant["status"], [ChipTone, string]> = {
   trial: ["amber", "Trial"],
   provisioning: ["blue", "Provisioning"],
   suspended: ["red", "Suspended"],
+  pending: ["amber", "Pending setup"],
 };
 
 export const PLATFORM_HEALTH = {
