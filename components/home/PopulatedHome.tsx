@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { PageHead } from "@/components/ui/PageHead";
 import { ButtonLink } from "@/components/ui/Button";
@@ -16,7 +19,10 @@ const QUEUE_TONE = {
 
 export function PopulatedHome({ topSlot }: { topSlot?: React.ReactNode }) {
   const firstName = CURRENT_USER.name.split(" ")[0];
-  const today = new Date().toDateString();
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    setToday(new Date().toDateString());
+  }, []);
 
   return (
     <>

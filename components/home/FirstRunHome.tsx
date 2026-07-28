@@ -3,14 +3,13 @@
 import { Icon } from "@/components/ui/Icon";
 import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
 import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
-import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
+import { onboardingProgress } from "@/lib/data/onboarding";
 import { CURRENT_USER } from "@/lib/data/nav";
 
 export function FirstRunHome() {
   const { completed, leaveFirstRun } = useOnboarding();
   const firstName = CURRENT_USER.name.split(" ")[0];
-  const doneCount = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
-  const pct = Math.round((doneCount / ONBOARDING_STEPS.length) * 100);
+  const { done, total, pct } = onboardingProgress(completed);
 
   return (
     <div className="mx-auto max-w-[760px] py-4">
@@ -38,7 +37,7 @@ export function FirstRunHome() {
           />
         </div>
         <span className="whitespace-nowrap text-[12px] font-semibold text-body">
-          {doneCount} of {ONBOARDING_STEPS.length}
+          {done} of {total}
         </span>
       </div>
 

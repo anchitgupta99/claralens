@@ -4,14 +4,13 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
 import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
-import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
+import { onboardingProgress } from "@/lib/data/onboarding";
 
 export function GettingStartedCard() {
   const { completed, dismissCard } = useOnboarding();
   const [open, setOpen] = useState(true);
 
-  const doneCount = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
-  const pct = Math.round((doneCount / ONBOARDING_STEPS.length) * 100);
+  const { done, total, pct } = onboardingProgress(completed);
 
   return (
     <div className="mb-4 rounded-2xl border border-border bg-card shadow-e1">
@@ -26,7 +25,7 @@ export function GettingStartedCard() {
               <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
             </div>
             <span className="text-[11px] font-semibold text-body">
-              {doneCount} of {ONBOARDING_STEPS.length}
+              {done} of {total}
             </span>
           </div>
         </div>
@@ -34,6 +33,7 @@ export function GettingStartedCard() {
           onClick={() => setOpen((o) => !o)}
           className="grid size-8 place-items-center rounded-lg text-faint hover:bg-muted"
           aria-label={open ? "Collapse" : "Expand"}
+          aria-expanded={open}
         >
           <Icon name={open ? "expand_less" : "expand_more"} size={20} />
         </button>

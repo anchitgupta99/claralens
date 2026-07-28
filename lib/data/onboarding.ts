@@ -1,4 +1,4 @@
-import type { DemoPersona, Invite, OnboardingStep } from "@/lib/types";
+import type { DemoPersona, Invite, OnboardingStep, OnboardingStepId } from "@/lib/types";
 
 export const DEMO_PERSONAS: DemoPersona[] = [
   {
@@ -94,3 +94,9 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     estMinutes: 1,
   },
 ];
+
+export function onboardingProgress(completed: Set<OnboardingStepId>) {
+  const done = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
+  const total = ONBOARDING_STEPS.length;
+  return { done, total, pct: Math.round((done / total) * 100) };
+}
