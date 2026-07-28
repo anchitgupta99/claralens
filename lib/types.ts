@@ -258,3 +258,20 @@ export type Invite = {
   /** first admin of a fresh tenant → onboarding checklist; teammate → populated Home */
   firstAdmin: boolean;
 };
+
+export type OnboardingStepId =
+  | "connect"
+  | "batch"
+  | "template"
+  | "assignment"
+  | "results";
+
+export type OnboardingStep = {
+  id: OnboardingStepId;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  route: string;
+  icon: string;
+  estMinutes: number;
+};

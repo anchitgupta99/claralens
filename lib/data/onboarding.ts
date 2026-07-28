@@ -1,4 +1,4 @@
-import type { DemoPersona, Invite } from "@/lib/types";
+import type { DemoPersona, Invite, OnboardingStep } from "@/lib/types";
 
 export const DEMO_PERSONAS: DemoPersona[] = [
   {
@@ -46,3 +46,51 @@ export const DEMO_INVITE_TOKEN = "acme-admin";
 export function inviteByToken(token: string): Invite | undefined {
   return INVITES.find((i) => i.token === token);
 }
+
+export const ONBOARDING_STEPS: OnboardingStep[] = [
+  {
+    id: "connect",
+    title: "Connect a data source",
+    description: "Link a call/chat source so Claralens can ingest interactions.",
+    ctaLabel: "Connect a source",
+    route: "/admin",
+    icon: "cable",
+    estMinutes: 5,
+  },
+  {
+    id: "batch",
+    title: "Create your first batch",
+    description: "Fetch a set of interactions to evaluate, or upload a file.",
+    ctaLabel: "Create a batch",
+    route: "/batches",
+    icon: "dataset",
+    estMinutes: 3,
+  },
+  {
+    id: "template",
+    title: "Set up a scoring template",
+    description: "Clone a prebuilt template or build your own scorecard.",
+    ctaLabel: "Set up a template",
+    route: "/quality",
+    icon: "rule",
+    estMinutes: 4,
+  },
+  {
+    id: "assignment",
+    title: "Create an assignment",
+    description: "Pair a template with a batch to trigger evaluation.",
+    ctaLabel: "Create an assignment",
+    route: "/assignment",
+    icon: "assignment",
+    estMinutes: 2,
+  },
+  {
+    id: "results",
+    title: "See your first results",
+    description: "Review scored interactions and your quality picture.",
+    ctaLabel: "View results",
+    route: "/interactions",
+    icon: "insights",
+    estMinutes: 1,
+  },
+];
