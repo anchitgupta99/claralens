@@ -72,17 +72,6 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-
-      {/* foot — superadmin marker */}
-      <div className="mt-auto border-t border-divider pt-3">
-        <Link
-          href="/superadmin"
-          className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-[13px] text-faint transition-colors hover:bg-sb-hover-bg hover:text-sb-hover-text"
-        >
-          <Icon name="admin_panel_settings" size={19} />
-          Superadmin shell
-        </Link>
-      </div>
     </aside>
   );
 }
