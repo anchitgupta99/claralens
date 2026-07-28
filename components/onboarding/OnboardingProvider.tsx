@@ -1,40 +1,99 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import type { OnboardingMode } from "@/lib/types";
+import type { OnboardingMode, OnboardingStepId } from "@/lib/types";
 
-const STORAGE_KEY = "claralens.onboarding.mode";
+const STORAGE_KEY = "claralens.onboarding";
+
+type Persisted = {
+  mode: OnboardingMode;
+  completed: OnboardingStepId[];
+  skipped: OnboardingStepId[];
+  dismissed: boolean;
+  sampleDataLoaded: boolean;
+};
+
+const DEFAULT: Persisted = {
+  mode: "normal",
+  completed: [],
+  skipped: [],
+  dismissed: false,
+  sampleDataLoaded: false,
+};
 
 type OnboardingCtx = {
   mode: OnboardingMode;
+  completed: Set<OnboardingStepId>;
+  skipped: Set<OnboardingStepId>;
+  dismissed: boolean;
+  sampleDataLoaded: boolean;
+  /** true once there is data to show (sample data loaded, or an assignment created) */
+  workspaceHasData: boolean;
   setFirstRun: () => void;
   reset: () => void;
+  completeStep: (id: OnboardingStepId) => void;
+  skipStep: (id: OnboardingStepId) => void;
+  loadSampleData: () => void;
+  dismiss: () => void;
 };
 
 const Ctx = createContext<OnboardingCtx | null>(null);
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<OnboardingMode>("normal");
+  const [state, setState] = useState<Persisted>(DEFAULT);
 
-  // Hydrate from localStorage after mount (avoids SSR/client mismatch).
+  // Hydrate from localStorage after mount (avoids SSR/client hydration mismatch).
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "firstrun") {
-      // Reading localStorage must happen post-mount to avoid an SSR/client hydration mismatch.
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as Partial<Persisted>;
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMode("firstrun");
+      setState({
+        ...DEFAULT,
+        ...parsed,
+        completed: parsed.completed ?? [],
+        skipped: parsed.skipped ?? [],
+      });
+    } catch {
+      /* ignore malformed storage */
     }
   }, []);
 
-  function persist(next: OnboardingMode) {
-    setMode(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+  function update(next: Persisted) {
+    setState(next);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }
 
   const value: OnboardingCtx = {
-    mode,
-    setFirstRun: () => persist("firstrun"),
-    reset: () => persist("normal"),
+    mode: state.mode,
+    completed: new Set(state.completed),
+    skipped: new Set(state.skipped),
+    dismissed: state.dismissed,
+    sampleDataLoaded: state.sampleDataLoaded,
+    workspaceHasData:
+      state.sampleDataLoaded || state.completed.includes("assignment"),
+    setFirstRun: () => update({ ...DEFAULT, mode: "firstrun" }),
+    reset: () => update(DEFAULT),
+    completeStep: (id) =>
+      update({
+        ...state,
+        completed: Array.from(new Set([...state.completed, id])),
+        skipped: state.skipped.filter((s) => s !== id),
+      }),
+    skipStep: (id) =>
+      update({
+        ...state,
+        skipped: Array.from(new Set([...state.skipped, id])),
+        completed: state.completed.filter((c) => c !== id),
+      }),
+    loadSampleData: () =>
+      update({
+        ...state,
+        sampleDataLoaded: true,
+        completed: Array.from(new Set([...state.completed, "connect"])),
+      }),
+    dismiss: () => update({ ...state, dismissed: true }),
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
