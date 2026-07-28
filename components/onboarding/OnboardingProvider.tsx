@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import type { OnboardingMode, OnboardingStepId } from "@/lib/types";
+import type { OnboardingMode, OnboardingStepId, Role } from "@/lib/types";
 
 const STORAGE_KEY = "claralens.onboarding";
 
@@ -12,6 +12,7 @@ type Persisted = {
   leftFirstRun: boolean;
   cardDismissed: boolean;
   sampleDataLoaded: boolean;
+  joined: { workspace: string; role: Role } | null;
 };
 
 const DEFAULT: Persisted = {
@@ -21,6 +22,7 @@ const DEFAULT: Persisted = {
   leftFirstRun: false,
   cardDismissed: false,
   sampleDataLoaded: false,
+  joined: null,
 };
 
 type OnboardingCtx = {
@@ -32,6 +34,7 @@ type OnboardingCtx = {
   sampleDataLoaded: boolean;
   /** true once there is data to show (sample data loaded, or an assignment created) */
   workspaceHasData: boolean;
+  joined: { workspace: string; role: Role } | null;
   setFirstRun: () => void;
   reset: () => void;
   completeStep: (id: OnboardingStepId) => void;
@@ -39,6 +42,8 @@ type OnboardingCtx = {
   loadSampleData: () => void;
   leaveFirstRun: () => void;
   dismissCard: () => void;
+  joinAsTeammate: (workspace: string, role: Role) => void;
+  dismissWelcome: () => void;
 };
 
 const Ctx = createContext<OnboardingCtx | null>(null);
@@ -78,6 +83,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     sampleDataLoaded: state.sampleDataLoaded,
     workspaceHasData:
       state.sampleDataLoaded || state.completed.includes("assignment"),
+    joined: state.joined,
     setFirstRun: () => update({ ...DEFAULT, mode: "firstrun" }),
     reset: () => update(DEFAULT),
     completeStep: (id) =>
@@ -101,6 +107,9 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       }),
     leaveFirstRun: () => update({ ...state, leftFirstRun: true }),
     dismissCard: () => update({ ...state, cardDismissed: true }),
+    joinAsTeammate: (workspace, role) =>
+      update({ ...DEFAULT, joined: { workspace, role } }),
+    dismissWelcome: () => update({ ...state, joined: null }),
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

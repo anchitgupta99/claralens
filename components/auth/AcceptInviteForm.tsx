@@ -9,12 +9,12 @@ import type { Invite } from "@/lib/types";
 
 export function AcceptInviteForm({ invite }: { invite: Invite }) {
   const router = useRouter();
-  const { setFirstRun, reset } = useOnboarding();
+  const { setFirstRun, joinAsTeammate } = useOnboarding();
 
   function join(e: React.FormEvent) {
     e.preventDefault();
     if (invite.firstAdmin) setFirstRun();
-    else reset();
+    else joinAsTeammate(invite.workspace, invite.role);
     router.push("/");
   }
 

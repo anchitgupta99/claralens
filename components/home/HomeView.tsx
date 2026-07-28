@@ -3,11 +3,12 @@
 import { PopulatedHome } from "@/components/home/PopulatedHome";
 import { FirstRunHome } from "@/components/home/FirstRunHome";
 import { GettingStartedCard } from "@/components/home/GettingStartedCard";
+import { TeammateWelcome } from "@/components/home/TeammateWelcome";
 import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
 import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 
 export function HomeView() {
-  const { mode, workspaceHasData, leftFirstRun, cardDismissed, completed, skipped } =
+  const { mode, workspaceHasData, leftFirstRun, cardDismissed, completed, skipped, joined } =
     useOnboarding();
 
   const allResolved = ONBOARDING_STEPS.every(
@@ -18,5 +19,12 @@ export function HomeView() {
   const showCard = onboarding && !showFull && !cardDismissed;
 
   if (showFull) return <FirstRunHome />;
-  return <PopulatedHome topSlot={showCard ? <GettingStartedCard /> : null} />;
+
+  const topSlot = showCard ? (
+    <GettingStartedCard />
+  ) : joined ? (
+    <TeammateWelcome workspace={joined.workspace} role={joined.role} />
+  ) : null;
+
+  return <PopulatedHome topSlot={topSlot} />;
 }
