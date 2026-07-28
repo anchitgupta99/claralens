@@ -2,6 +2,7 @@
 
 import { PopulatedHome } from "@/components/home/PopulatedHome";
 import { FirstRunHome } from "@/components/home/FirstRunHome";
+import { GettingStartedCard } from "@/components/home/GettingStartedCard";
 import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
 import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 
@@ -15,5 +16,8 @@ export function HomeView() {
   const showFull = onboarding && !workspaceHasData && !dismissed;
 
   if (showFull) return <FirstRunHome />;
-  return <PopulatedHome />;
+
+  // Populated dashboard; while onboarding is still in progress (data exists or the
+  // user chose "Explore on my own"), pin a compact progress card at the top.
+  return <PopulatedHome topSlot={onboarding ? <GettingStartedCard /> : null} />;
 }
