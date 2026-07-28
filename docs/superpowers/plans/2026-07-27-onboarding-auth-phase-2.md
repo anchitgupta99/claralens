@@ -247,6 +247,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
         ...state,
         sampleDataLoaded: true,
         completed: Array.from(new Set([...state.completed, "connect"])),
+        skipped: state.skipped.filter((s) => s !== "connect"),
       }),
     leaveFirstRun: () => update({ ...state, leftFirstRun: true }),
     dismissCard: () => update({ ...state, cardDismissed: true }),
