@@ -12,9 +12,9 @@ import { Modal, Field, Select, TextInput } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import {
   TENANTS, TENANT_STATUS, PLATFORM_HEALTH, GLOBAL_LIBRARY, SUPPORT_SESSIONS,
+  type Tenant,
 } from "@/lib/data/superadmin";
 import { ProvisionTenantModal } from "@/components/superadmin/ProvisionTenantModal";
-import type { Tenant } from "@/lib/data/superadmin";
 
 const TABS: TabDef[] = [
   { id: "tenants", label: "Tenants", icon: "apartment" },
@@ -68,7 +68,7 @@ function Tenants() {
           <thead><tr>{["Tenant", "Plan", "Volume", "Users", "Since", "Status"].map((h) => <Th key={h}>{h}</Th>)}</tr></thead>
           <tbody>
             {tenants.map((t) => (
-              <tr key={t.name} onClick={() => toast(`Open ${t.name} tenant console (access-logged)`, "apartment")} className="cursor-pointer last:[&>td]:border-b-0 hover:bg-purple-bg">
+              <tr key={t.id ?? t.name} onClick={() => toast(`Open ${t.name} tenant console (access-logged)`, "apartment")} className="cursor-pointer last:[&>td]:border-b-0 hover:bg-purple-bg">
                 <Td>
                   <div className="flex items-center gap-2.5">
                     <div className="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-[12px] font-bold text-white">{t.name.split(" ").map((x) => x[0]).slice(0, 2).join("")}</div>

@@ -16,6 +16,8 @@ export function InviteResolver({ token }: { token: string }) {
   // localStorage, so resolve them after mount to avoid an SSR/client mismatch.
   useEffect(() => {
     if (staticInvite) return;
+    // Pending invites live in localStorage, so they can only be resolved after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setInvite(getPendingInvite(token));
     setReady(true);
   }, [token, staticInvite]);

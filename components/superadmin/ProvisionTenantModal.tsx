@@ -40,6 +40,7 @@ export function ProvisionTenantModal({
     savePendingInvite(invite);
     const since = new Date().toLocaleString("en-US", { month: "short", year: "numeric" });
     onProvisioned({
+      id: token,
       name: company,
       plan,
       vol: "—",
@@ -78,8 +79,9 @@ export function ProvisionTenantModal({
         <div className="mb-3.5 flex items-center gap-2.5">
           <Icon name="mark_email_read" size={22} className="text-primary" />
           <p className="text-[13px] text-body">
-            Emailed a setup invite to <b className="text-title">{sent.email}</b> to join{" "}
-            <b className="text-title">{sent.workspace}</b> as Admin.
+            Emailed a setup invite to{" "}
+            <b className="text-title">{adminName.trim() ? `${adminName.trim()} (${sent.email})` : sent.email}</b>{" "}
+            to join <b className="text-title">{sent.workspace}</b> as Admin.
           </p>
         </div>
         <Field label="Invite link">

@@ -1,6 +1,7 @@
 import type { ChipTone } from "@/lib/format";
 
 export interface Tenant {
+  id?: string;
   name: string;
   plan: "Enterprise" | "Growth" | "Trial";
   vol: string;

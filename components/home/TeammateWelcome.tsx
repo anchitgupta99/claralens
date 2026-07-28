@@ -32,7 +32,7 @@ export function TeammateWelcome({
   const { dismissWelcome } = useOnboarding();
 
   return (
-    <div className="mb-4 flex items-start gap-3 rounded-2xl border border-border bg-gradient-to-br from-[#f0effb] to-white px-4 py-3.5 shadow-e1">
+    <div className="mb-4 flex items-start gap-3 rounded-2xl border border-border bg-gradient-to-br from-wash to-white px-4 py-3.5 shadow-e1">
       <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-navy to-primary text-white">
         <Icon name="waving_hand" filled size={20} />
       </div>
