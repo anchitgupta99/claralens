@@ -13,6 +13,8 @@ import { useToast } from "@/components/ui/Toast";
 import {
   TENANTS, TENANT_STATUS, PLATFORM_HEALTH, GLOBAL_LIBRARY, SUPPORT_SESSIONS,
 } from "@/lib/data/superadmin";
+import { ProvisionTenantModal } from "@/components/superadmin/ProvisionTenantModal";
+import type { Tenant } from "@/lib/data/superadmin";
 
 const TABS: TabDef[] = [
   { id: "tenants", label: "Tenants", icon: "apartment" },
@@ -51,19 +53,21 @@ export function SuperadminView() {
 function Tenants() {
   const toast = useToast();
   const [provision, setProvision] = useState(false);
+  const [extra, setExtra] = useState<Tenant[]>([]);
+  const tenants = [...extra, ...TENANTS];
   return (
     <>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MiniMetric label="Tenants" value={TENANTS.length} sub="provisioned" />
-        <MiniMetric label="Active" value={TENANTS.filter((t) => t.status === "active").length} sub="live" />
-        <MiniMetric label="Provisioning" value={TENANTS.filter((t) => t.status === "provisioning").length} sub="onboarding" />
+        <MiniMetric label="Tenants" value={tenants.length} sub="provisioned" />
+        <MiniMetric label="Active" value={tenants.filter((t) => t.status === "active").length} sub="live" />
+        <MiniMetric label="Onboarding" value={tenants.filter((t) => t.status === "provisioning" || t.status === "pending").length} sub="in setup" />
         <MiniMetric label="Platform volume" value="4.4M" sub="interactions / mo" />
       </div>
       <TableCard title="Tenants" action={<button onClick={() => setProvision(true)} className="inline-flex h-[30px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="add_business" size={16} />Provision tenant</button>}>
         <table className="w-full border-collapse text-left">
           <thead><tr>{["Tenant", "Plan", "Volume", "Users", "Since", "Status"].map((h) => <Th key={h}>{h}</Th>)}</tr></thead>
           <tbody>
-            {TENANTS.map((t) => (
+            {tenants.map((t) => (
               <tr key={t.name} onClick={() => toast(`Open ${t.name} tenant console (access-logged)`, "apartment")} className="cursor-pointer last:[&>td]:border-b-0 hover:bg-purple-bg">
                 <Td>
                   <div className="flex items-center gap-2.5">
@@ -82,16 +86,10 @@ function Tenants() {
         </table>
       </TableCard>
       {provision && (
-        <Modal title="Provision new tenant" onClose={() => setProvision(false)}
-          footer={<>
-            <button onClick={() => setProvision(false)} className="inline-flex h-[34px] items-center rounded-lg border border-border bg-white px-3 text-xs font-bold text-navy hover:bg-muted">Cancel</button>
-            <button onClick={() => { setProvision(false); toast("Tenant provisioning started (prototype)", "add_business"); }} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="check" size={16} />Provision</button>
-          </>}>
-          <Field label="Tenant name"><TextInput placeholder="e.g. Axis Bank" /></Field>
-          <Field label="Plan"><Select options={["Enterprise", "Growth", "Trial"]} /></Field>
-          <Field label="Monthly quota"><Select options={["1M interactions", "500K interactions", "250K interactions"]} /></Field>
-          <Hint icon="library_books">Seeds the tenant with the global template + detector library.</Hint>
-        </Modal>
+        <ProvisionTenantModal
+          onClose={() => setProvision(false)}
+          onProvisioned={(t) => setExtra((x) => [t, ...x])}
+        />
       )}
     </>
   );
