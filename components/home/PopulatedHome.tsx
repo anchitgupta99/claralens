@@ -21,6 +21,8 @@ export function PopulatedHome({ topSlot }: { topSlot?: React.ReactNode }) {
   const firstName = CURRENT_USER.name.split(" ")[0];
   const [today, setToday] = useState("");
   useEffect(() => {
+    // Deriving the date on the client only avoids an SSR/client hydration mismatch across local midnight.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setToday(new Date().toDateString());
   }, []);
 
