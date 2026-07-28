@@ -7,7 +7,7 @@ import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 import { CURRENT_USER } from "@/lib/data/nav";
 
 export function FirstRunHome() {
-  const { completed, dismiss } = useOnboarding();
+  const { completed, leaveFirstRun } = useOnboarding();
   const firstName = CURRENT_USER.name.split(" ")[0];
   const doneCount = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
   const pct = Math.round((doneCount / ONBOARDING_STEPS.length) * 100);
@@ -54,7 +54,7 @@ export function FirstRunHome() {
           No evaluations yet — finish setup to see your quality trends.
         </span>
         <button
-          onClick={dismiss}
+          onClick={leaveFirstRun}
           className="whitespace-nowrap text-[12px] font-semibold text-primary hover:underline"
         >
           Explore on my own

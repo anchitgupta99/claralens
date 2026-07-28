@@ -9,7 +9,8 @@ type Persisted = {
   mode: OnboardingMode;
   completed: OnboardingStepId[];
   skipped: OnboardingStepId[];
-  dismissed: boolean;
+  leftFirstRun: boolean;
+  cardDismissed: boolean;
   sampleDataLoaded: boolean;
 };
 
@@ -17,7 +18,8 @@ const DEFAULT: Persisted = {
   mode: "normal",
   completed: [],
   skipped: [],
-  dismissed: false,
+  leftFirstRun: false,
+  cardDismissed: false,
   sampleDataLoaded: false,
 };
 
@@ -25,7 +27,8 @@ type OnboardingCtx = {
   mode: OnboardingMode;
   completed: Set<OnboardingStepId>;
   skipped: Set<OnboardingStepId>;
-  dismissed: boolean;
+  leftFirstRun: boolean;
+  cardDismissed: boolean;
   sampleDataLoaded: boolean;
   /** true once there is data to show (sample data loaded, or an assignment created) */
   workspaceHasData: boolean;
@@ -34,7 +37,8 @@ type OnboardingCtx = {
   completeStep: (id: OnboardingStepId) => void;
   skipStep: (id: OnboardingStepId) => void;
   loadSampleData: () => void;
-  dismiss: () => void;
+  leaveFirstRun: () => void;
+  dismissCard: () => void;
 };
 
 const Ctx = createContext<OnboardingCtx | null>(null);
@@ -69,7 +73,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     mode: state.mode,
     completed: new Set(state.completed),
     skipped: new Set(state.skipped),
-    dismissed: state.dismissed,
+    leftFirstRun: state.leftFirstRun,
+    cardDismissed: state.cardDismissed,
     sampleDataLoaded: state.sampleDataLoaded,
     workspaceHasData:
       state.sampleDataLoaded || state.completed.includes("assignment"),
@@ -93,7 +98,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
         sampleDataLoaded: true,
         completed: Array.from(new Set([...state.completed, "connect"])),
       }),
-    dismiss: () => update({ ...state, dismissed: true }),
+    leaveFirstRun: () => update({ ...state, leftFirstRun: true }),
+    dismissCard: () => update({ ...state, cardDismissed: true }),
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

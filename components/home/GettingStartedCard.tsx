@@ -7,7 +7,7 @@ import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
 import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 
 export function GettingStartedCard() {
-  const { completed, dismiss } = useOnboarding();
+  const { completed, dismissCard } = useOnboarding();
   const [open, setOpen] = useState(true);
 
   const doneCount = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
@@ -38,7 +38,7 @@ export function GettingStartedCard() {
           <Icon name={open ? "expand_less" : "expand_more"} size={20} />
         </button>
         <button
-          onClick={dismiss}
+          onClick={dismissCard}
           className="grid size-8 place-items-center rounded-lg text-faint hover:bg-muted"
           aria-label="Dismiss setup"
         >
