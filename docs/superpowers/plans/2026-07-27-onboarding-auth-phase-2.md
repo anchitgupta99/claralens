@@ -157,7 +157,8 @@ type Persisted = {
   mode: OnboardingMode;
   completed: OnboardingStepId[];
   skipped: OnboardingStepId[];
-  dismissed: boolean;
+  leftFirstRun: boolean;
+  cardDismissed: boolean;
   sampleDataLoaded: boolean;
 };
 
@@ -165,7 +166,8 @@ const DEFAULT: Persisted = {
   mode: "normal",
   completed: [],
   skipped: [],
-  dismissed: false,
+  leftFirstRun: false,
+  cardDismissed: false,
   sampleDataLoaded: false,
 };
 
@@ -173,7 +175,8 @@ type OnboardingCtx = {
   mode: OnboardingMode;
   completed: Set<OnboardingStepId>;
   skipped: Set<OnboardingStepId>;
-  dismissed: boolean;
+  leftFirstRun: boolean;
+  cardDismissed: boolean;
   sampleDataLoaded: boolean;
   /** true once there is data to show (sample data loaded, or an assignment created) */
   workspaceHasData: boolean;
@@ -182,7 +185,10 @@ type OnboardingCtx = {
   completeStep: (id: OnboardingStepId) => void;
   skipStep: (id: OnboardingStepId) => void;
   loadSampleData: () => void;
-  dismiss: () => void;
+  /** leave the full-screen first-run takeover, keeping the resumable compact card */
+  leaveFirstRun: () => void;
+  /** hide the compact progress card entirely */
+  dismissCard: () => void;
 };
 
 const Ctx = createContext<OnboardingCtx | null>(null);
@@ -217,7 +223,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     mode: state.mode,
     completed: new Set(state.completed),
     skipped: new Set(state.skipped),
-    dismissed: state.dismissed,
+    leftFirstRun: state.leftFirstRun,
+    cardDismissed: state.cardDismissed,
     sampleDataLoaded: state.sampleDataLoaded,
     workspaceHasData:
       state.sampleDataLoaded || state.completed.includes("assignment"),
@@ -241,7 +248,8 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
         sampleDataLoaded: true,
         completed: Array.from(new Set([...state.completed, "connect"])),
       }),
-    dismiss: () => update({ ...state, dismissed: true }),
+    leaveFirstRun: () => update({ ...state, leftFirstRun: true }),
+    dismissCard: () => update({ ...state, cardDismissed: true }),
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -476,7 +484,7 @@ import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 import { CURRENT_USER } from "@/lib/data/nav";
 
 export function FirstRunHome() {
-  const { completed, dismiss } = useOnboarding();
+  const { completed, leaveFirstRun } = useOnboarding();
   const firstName = CURRENT_USER.name.split(" ")[0];
   const doneCount = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
   const pct = Math.round((doneCount / ONBOARDING_STEPS.length) * 100);
@@ -523,7 +531,7 @@ export function FirstRunHome() {
           No evaluations yet — finish setup to see your quality trends.
         </span>
         <button
-          onClick={dismiss}
+          onClick={leaveFirstRun}
           className="whitespace-nowrap text-[12px] font-semibold text-primary hover:underline"
         >
           Explore on my own
@@ -547,13 +555,13 @@ import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
 import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 
 export function HomeView() {
-  const { mode, workspaceHasData, dismissed, completed, skipped } = useOnboarding();
+  const { mode, workspaceHasData, leftFirstRun, completed, skipped } = useOnboarding();
 
   const allResolved = ONBOARDING_STEPS.every(
     (s) => completed.has(s.id) || skipped.has(s.id),
   );
   const onboarding = mode === "firstrun" && !allResolved;
-  const showFull = onboarding && !workspaceHasData && !dismissed;
+  const showFull = onboarding && !workspaceHasData && !leftFirstRun;
 
   if (showFull) return <FirstRunHome />;
   return <PopulatedHome />;
@@ -593,7 +601,7 @@ import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
 import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 
 export function GettingStartedCard() {
-  const { completed, dismiss } = useOnboarding();
+  const { completed, dismissCard } = useOnboarding();
   const [open, setOpen] = useState(true);
 
   const doneCount = ONBOARDING_STEPS.filter((s) => completed.has(s.id)).length;
@@ -624,7 +632,7 @@ export function GettingStartedCard() {
           <Icon name={open ? "expand_less" : "expand_more"} size={20} />
         </button>
         <button
-          onClick={dismiss}
+          onClick={dismissCard}
           className="grid size-8 place-items-center rounded-lg text-faint hover:bg-muted"
           aria-label="Dismiss setup"
         >
@@ -655,19 +663,20 @@ import { useOnboarding } from "@/components/onboarding/OnboardingProvider";
 import { ONBOARDING_STEPS } from "@/lib/data/onboarding";
 
 export function HomeView() {
-  const { mode, workspaceHasData, dismissed, completed, skipped } = useOnboarding();
+  const { mode, workspaceHasData, leftFirstRun, cardDismissed, completed, skipped } =
+    useOnboarding();
 
   const allResolved = ONBOARDING_STEPS.every(
     (s) => completed.has(s.id) || skipped.has(s.id),
   );
   const onboarding = mode === "firstrun" && !allResolved;
-  const showFull = onboarding && !workspaceHasData && !dismissed;
+  // Full-screen takeover: fresh first-run, no data yet, and the user hasn't left it.
+  const showFull = onboarding && !workspaceHasData && !leftFirstRun;
+  // Compact card: onboarding still in progress, not in the takeover, not dismissed.
+  const showCard = onboarding && !showFull && !cardDismissed;
 
   if (showFull) return <FirstRunHome />;
-
-  // Populated dashboard; while onboarding is still in progress (data exists or the
-  // user chose "Explore on my own"), pin a compact progress card at the top.
-  return <PopulatedHome topSlot={onboarding ? <GettingStartedCard /> : null} />;
+  return <PopulatedHome topSlot={showCard ? <GettingStartedCard /> : null} />;
 }
 ```
 
