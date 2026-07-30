@@ -29,6 +29,21 @@ export interface AuditEntry {
   ip: string;
 }
 
+/** A single governed capability a role can be granted. */
+export interface AccessCap {
+  id: string;
+  label: string;
+  icon: string;
+  /** Flagged as data-governance sensitive (touches PII / recordings / export / deletion). */
+  gov?: boolean;
+}
+/** Role-based access policy row. `pii` sets identifier visibility; `caps` are the granted governed actions. */
+export interface AccessRole {
+  role: string;
+  pii: "Full" | "Masked" | "Redacted";
+  caps: string[];
+}
+
 export const USERS: User[] = [
   { name: "Priya Menon", email: "priya.menon@claritel.ai", role: "QA Manager", status: "active", last: "now", teams: "All teams" },
   { name: "Karan Shah", email: "karan.shah@claritel.ai", role: "Senior Auditor", status: "active", last: "12m ago", teams: "Collections, Support" },
@@ -47,6 +62,29 @@ export const ROLE_TONE: Record<string, ChipTone> = {
   Auditor: "blue",
   Exec: "green",
 };
+
+export const PII_LEVELS: AccessRole["pii"][] = ["Full", "Masked", "Redacted"];
+export const PII_TONE: Record<AccessRole["pii"], ChipTone> = {
+  Full: "red", Masked: "amber", Redacted: "green",
+};
+
+export const ACCESS_CAPS: AccessCap[] = [
+  { id: "playback", label: "Play recordings", icon: "graphic_eq", gov: true },
+  { id: "transcripts", label: "View transcripts", icon: "description" },
+  { id: "export", label: "Export data", icon: "download", gov: true },
+  { id: "override", label: "Override scores", icon: "edit_note" },
+  { id: "config", label: "Edit templates & detectors", icon: "tune" },
+  { id: "manageUsers", label: "Manage users & access", icon: "manage_accounts" },
+  { id: "retention", label: "Manage retention & deletion", icon: "auto_delete", gov: true },
+];
+
+export const ACCESS_ROLES: AccessRole[] = [
+  { role: "Tenant Admin", pii: "Full", caps: ["playback", "transcripts", "export", "override", "config", "manageUsers", "retention"] },
+  { role: "QA Manager", pii: "Full", caps: ["playback", "transcripts", "export", "override", "config"] },
+  { role: "Senior Auditor", pii: "Masked", caps: ["playback", "transcripts", "override"] },
+  { role: "Auditor", pii: "Masked", caps: ["playback", "transcripts", "override"] },
+  { role: "Exec", pii: "Redacted", caps: ["export"] },
+];
 
 export const INTEGRATIONS: Integration[] = [
   { name: "Slack", icon: "forum", desc: "Route ZTP flags and queue alerts to channels", status: "connected", on: true },

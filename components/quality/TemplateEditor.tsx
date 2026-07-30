@@ -33,7 +33,11 @@ function WInput({ value, onChange }: { value: number; onChange: (v: number) => v
 
 export function TemplateEditor({ template, onBack }: { template: Template; onBack: () => void }) {
   const toast = useToast();
-  const [tpl, setTpl] = useState<Template>(() => JSON.parse(JSON.stringify(template)));
+  const [tpl, setTpl] = useState<Template>(() => {
+    const t = JSON.parse(JSON.stringify(template)) as Template;
+    if (t.passMark == null) t.passMark = 80;
+    return t;
+  });
   const [picker, setPicker] = useState<{ ci: number; pi: number } | null>(null);
   const [naEdit, setNaEdit] = useState<{ ci: number; pi: number; ki: number } | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -43,6 +47,7 @@ export function TemplateEditor({ template, onBack }: { template: Template; onBac
 
   const used = (tpl.campaigns || 0) + (tpl.bots || 0);
   const catSum = sum(tpl.tree);
+  const passMark = tpl.passMark ?? 80;
 
   return (
     <>
@@ -72,6 +77,40 @@ export function TemplateEditor({ template, onBack }: { template: Template; onBac
           <span className="ml-2 font-semibold">Categories:</span>
           <WChip value={catSum} />
         </div>
+      </div>
+
+      {/* pass / fail threshold */}
+      <div className="mb-3.5 rounded-2xl border border-border bg-white p-5 shadow-e1">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="grid size-8 place-items-center rounded-lg bg-purple-bg text-purple-fg"><Icon name="flag" size={18} /></span>
+          <div>
+            <div className="text-[14px] font-bold text-title">Pass / fail threshold</div>
+            <div className="text-[12px] text-body">Overall score an interaction must reach to be marked <span className="font-semibold text-green-fg">Pass</span>.</div>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-faint">Pass mark</span>
+            <WInput value={passMark} onChange={(v) => patch((x) => { x.passMark = Math.max(0, Math.min(100, v)); })} />
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <div className="mb-1.5 flex justify-between text-[11px] font-bold uppercase tracking-[0.04em]">
+            <span className="text-red-fg">Fail · below {passMark}%</span>
+            <span className="text-green-fg">Pass · {passMark}% &amp; above</span>
+          </div>
+          <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="absolute inset-y-0 left-0 bg-red-fg/30" style={{ width: `${passMark}%` }} />
+            <div className="absolute inset-y-0 right-0 bg-green-fg/40" style={{ left: `${passMark}%` }} />
+            <div className="absolute inset-y-[-2px] w-0.5 -translate-x-1/2 bg-navy" style={{ left: `${passMark}%` }} />
+          </div>
+          <div className="relative mt-1 h-4 text-[10px] text-faint">
+            <span className="absolute left-0">0</span>
+            <span className="absolute -translate-x-1/2 font-bold text-navy" style={{ left: `${passMark}%` }}>{passMark}</span>
+            <span className="absolute right-0">100</span>
+          </div>
+        </div>
+
+        <div className="mt-4"><Hint icon="gpp_maybe" tone="amber">A <b>ZTP</b> breach auto-fails the interaction regardless of its score.</Hint></div>
       </div>
 
       {/* tree */}
@@ -229,6 +268,9 @@ function SaveDialog({ tpl, onClose, onSaved }: { tpl: Template; onClose: () => v
       ) : (
         <Hint icon="error" tone="red">Some levels don&apos;t total 100% — fix the red weight chips before this scores correctly.</Hint>
       )}
+      <div className="mt-3 flex items-center gap-2 rounded-lg border border-border bg-[#fbfbfd] px-3 py-2 text-[12.5px] text-body">
+        <Icon name="flag" size={15} className="text-table-purple" />Pass mark <b className="text-title">{tpl.passMark ?? 80}%</b> — below this an interaction is marked Fail.
+      </div>
       <div className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.06em] text-faint">Versioning</div>
       {opts.map(([val, title, desc]) => (
         <label key={val} onClick={() => setChoice(val)} className={clsx("mb-2 flex cursor-pointer gap-3 rounded-xl border p-3", choice === val ? "border-primary bg-purple-bg/40" : "border-border")}>

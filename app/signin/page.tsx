@@ -1,10 +1,5 @@
-import { AuthLayout } from "@/components/auth/AuthLayout";
-import { SignInForm } from "@/components/auth/SignInForm";
+import OnboardingScreen from "@/components/auth/OnboardingScreen";
 
 export default function SignInPage() {
-  return (
-    <AuthLayout variant="tenant">
-      <SignInForm />
-    </AuthLayout>
-  );
+  return <OnboardingScreen />;
 }

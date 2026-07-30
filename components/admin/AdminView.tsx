@@ -11,13 +11,15 @@ import { useToast } from "@/components/ui/Toast";
 import type { ChipTone } from "@/lib/format";
 import {
   USERS, ROLE_TONE, INTEGRATIONS, ALERT_RULES, AUDIT_LOG,
-  type User,
+  ACCESS_ROLES, ACCESS_CAPS, PII_LEVELS, PII_TONE,
+  type User, type AccessRole,
 } from "@/lib/data/admin";
 import { SOURCES } from "@/lib/data/ingestion";
 
 const TABS: TabDef[] = [
   { id: "connections", label: "Connections", icon: "cable" },
   { id: "users", label: "Users & roles", icon: "group" },
+  { id: "access", label: "User access", icon: "admin_panel_settings" },
   { id: "integrations", label: "Integrations", icon: "hub" },
   { id: "notifications", label: "Notifications", icon: "notifications" },
   { id: "audit", label: "Audit log", icon: "history_edu" },
@@ -42,6 +44,7 @@ export function AdminView() {
       <SubTabs tabs={TABS} active={tab} onChange={setTab} />
       {tab === "connections" && <Connections />}
       {tab === "users" && <Users />}
+      {tab === "access" && <UserAccess />}
       {tab === "integrations" && <Integrations />}
       {tab === "notifications" && <Notifications />}
       {tab === "audit" && <Audit />}
@@ -146,6 +149,105 @@ function Users() {
         </Modal>
       )}
     </>
+  );
+}
+
+const NEW_ROLE: AccessRole = { role: "", pii: "Masked", caps: [] };
+
+function UserAccess() {
+  const toast = useToast();
+  const [roles, setRoles] = useState<AccessRole[]>(() => ACCESS_ROLES.map((r) => ({ ...r, caps: [...r.caps] })));
+  const [edit, setEdit] = useState<number | "new" | null>(null);
+
+  return (
+    <>
+      <Hint icon="policy" className="mb-3.5">
+        Access is <b>role-based</b> and bound by your data-governance policy. What each role can see and do with interaction data — recordings, PII, exports, deletion — is enforced per role and written to the <b>audit log</b>.
+      </Hint>
+      <div className="mb-4 flex items-center justify-end">
+        <button onClick={() => setEdit("new")} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover"><Icon name="add" size={16} />Add role</button>
+      </div>
+      <TableCard foot={<span><b>{roles.length}</b> roles · policy enforced on every interaction</span>}>
+        <table className="w-full border-collapse text-left">
+          <thead><tr>{["Role", "PII visibility", "Capabilities", ""].map((h) => <Th key={h}>{h}</Th>)}</tr></thead>
+          <tbody>
+            {roles.map((r, i) => (
+              <tr key={r.role} className="last:[&>td]:border-b-0 hover:bg-purple-bg/50">
+                <Td><Chip tone={ROLE_TONE[r.role] || "neutral"}>{r.role}</Chip></Td>
+                <Td><Chip tone={PII_TONE[r.pii]} icon="shield_person">{r.pii}</Chip></Td>
+                <Td>
+                  <div className="flex flex-wrap gap-1">
+                    {ACCESS_CAPS.filter((c) => r.caps.includes(c.id)).map((c) => (
+                      <span key={c.id} title={c.label} className="inline-flex items-center gap-1 rounded-md bg-wash px-1.5 py-0.5 text-[11px] font-medium text-table-purple">
+                        <Icon name={c.icon} size={13} />{c.label}
+                      </span>
+                    ))}
+                    {r.caps.length === 0 && <span className="text-[12px] text-faint">No capabilities</span>}
+                  </div>
+                </Td>
+                <Td>
+                  <div className="flex items-center justify-end gap-2">
+                    <button onClick={() => setEdit(i)} className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-bold text-navy hover:bg-muted"><Icon name="tune" size={15} />Edit access</button>
+                    <button onClick={() => { const name = r.role; setRoles((rs) => rs.filter((_, idx) => idx !== i)); toast(`Role "${name}" deleted (prototype)`, "delete"); }} title="Delete role" className="grid size-[30px] place-items-center rounded-lg border border-border text-red-fg hover:bg-red-bg"><Icon name="delete" size={16} /></button>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableCard>
+      {edit !== null && (
+        <AccessEditor
+          role={edit === "new" ? NEW_ROLE : roles[edit]}
+          isNew={edit === "new"}
+          onClose={() => setEdit(null)}
+          onSave={(next) => {
+            if (edit === "new") {
+              setRoles((rs) => [...rs, next]);
+              toast(`Role "${next.role}" created (prototype)`, "shield_person");
+            } else {
+              setRoles((rs) => rs.map((r, idx) => (idx === edit ? next : r)));
+              toast(`Access policy for ${next.role} updated (prototype)`, "shield_person");
+            }
+            setEdit(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function AccessEditor({ role, isNew, onClose, onSave }: { role: AccessRole; isNew?: boolean; onClose: () => void; onSave: (r: AccessRole) => void }) {
+  const [draft, setDraft] = useState<AccessRole>(() => ({ ...role, caps: [...role.caps] }));
+  const setCap = (id: string, on: boolean) =>
+    setDraft((d) => ({ ...d, caps: on ? [...new Set([...d.caps, id])] : d.caps.filter((x) => x !== id) }));
+  const canSave = draft.role.trim().length > 0;
+
+  return (
+    <Modal title={<><Icon name="admin_panel_settings" size={18} />{isNew ? "Add role" : `Edit access — ${role.role}`}</>} onClose={onClose} maxWidth={560}
+      footer={<>
+        <button onClick={onClose} className="inline-flex h-[34px] items-center rounded-lg border border-border bg-white px-3 text-xs font-bold text-navy hover:bg-muted">Cancel</button>
+        <button onClick={() => onSave({ ...draft, role: draft.role.trim() })} disabled={!canSave} className="inline-flex h-[34px] items-center gap-1.5 rounded-lg bg-navy px-3 text-xs font-bold text-white hover:bg-navy-hover disabled:opacity-50"><Icon name="check" size={16} />{isNew ? "Create role" : "Save policy"}</button>
+      </>}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="Role name">
+          <TextInput placeholder="e.g. Compliance Reviewer" value={draft.role} onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value }))} />
+        </Field>
+        <Field label="PII visibility"><Select options={PII_LEVELS} value={draft.pii} onChange={(e) => setDraft((d) => ({ ...d, pii: e.target.value as AccessRole["pii"] }))} /></Field>
+      </div>
+      <Hint icon="visibility_off" tone="amber">PII visibility controls whether customer identifiers appear <b>Full</b>, <b>Masked</b>, or <b>Redacted</b> in recordings and transcripts for this role.</Hint>
+      <div className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.06em] text-faint">Capabilities</div>
+      <div className="divide-y divide-divider rounded-xl border border-border">
+        {ACCESS_CAPS.map((c) => (
+          <div key={c.id} className="flex items-center gap-3 px-3 py-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-wash text-table-purple"><Icon name={c.icon} size={17} /></span>
+            <span className="flex-1 text-[13px] font-medium text-title">{c.label}</span>
+            {c.gov && <span className="rounded border border-amber-bd bg-amber-bg px-1.5 py-px text-[9px] font-bold uppercase text-amber-fg">Governed</span>}
+            <Switch defaultOn={draft.caps.includes(c.id)} onChange={(on) => setCap(c.id, on)} />
+          </div>
+        ))}
+      </div>
+    </Modal>
   );
 }
 

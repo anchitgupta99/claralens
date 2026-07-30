@@ -28,6 +28,8 @@ export interface Template {
   bots?: number;
   lastEdited?: string;
   prebuilt?: boolean;
+  /** Overall score (0–100) an interaction must reach to be marked Pass. */
+  passMark?: number;
   tree: TCategory[];
 }
 
@@ -162,7 +164,7 @@ export function cloneTemplate(t: Template): Template {
 export function newTemplate(): Template {
   return {
     id: "TPL-new", name: "New template", ver: "v1", ch: ["voice"], actor: ["human"],
-    campaigns: 0, bots: 0, lastEdited: "today",
+    campaigns: 0, bots: 0, lastEdited: "today", passMark: 80,
     tree: [{ n: "New category", w: 100, params: [{ n: "New parameter", w: 100, crit: false, ztp: false, cps: [] }] }],
   };
 }

@@ -102,11 +102,13 @@ function FetchPanel({ batch }: { batch: Batch }) {
 }
 
 const UPLOAD_STEPS: [string, string][] = [
-  ["download", "Download the sample sheet above"],
-  ["edit_note", "Add one row per call — client, campaign, agent, channel, actor, and the audio file's name"],
-  ["folder_zip", "Zip the sheet together with your MP3/WAV files"],
-  ["upload", "Upload the ZIP below"],
+  ["download", "Download the template above"],
+  ["edit_note", "Add one row per call — client, campaign, agent, channel, actor"],
+  ["link", "Paste each recording's audio URL into the audio_url column"],
+  ["upload", "Upload the filled-in sheet — Claralens fetches the audio from each URL"],
 ];
+
+const TEMPLATE_COLUMNS = ["client", "campaign", "agent", "channel", "actor", "audio_url"];
 
 function UploadPanel() {
   const toast = useToast();
@@ -121,37 +123,58 @@ function UploadPanel() {
 
       {/* sample download */}
       <div className="mt-6 text-center">
-        <p className="text-[13px] text-body">Download the sample file to understand the {type.toLowerCase()} format</p>
-        <button onClick={() => toast(`Sample ${type} template downloaded (prototype)`, "download")} className="mt-1 text-[14px] font-bold text-primary underline hover:no-underline">Click to Download</button>
+        <p className="text-[13px] text-body">Download the template to see the {type.toLowerCase()} format</p>
+        <button onClick={() => toast(`${type} template downloaded (prototype)`, "download")} className="mt-1 text-[14px] font-bold text-primary underline hover:no-underline">Click to Download</button>
       </div>
 
-      {/* ZIP illustration */}
-      <div className="mt-8 grid place-items-center">
-        <div className="relative flex h-[140px] w-[220px] items-end justify-center">
-          <span className="absolute left-6 top-2 -rotate-[8deg] rounded-md bg-navy px-2 py-1 text-[10px] font-bold tracking-wide text-white shadow-e2">CSV / XLS</span>
-          <span className="absolute right-5 top-3 rotate-[7deg] rounded-md bg-primary/85 px-2 py-1 text-[10px] font-bold tracking-wide text-white shadow-e2">MP3 / WAV</span>
-          <div className="flex h-[104px] w-[180px] items-center justify-center rounded-xl rounded-tl-none bg-secondary shadow-e1">
-            <span className="text-[34px] font-extrabold tracking-tight text-navy">ZIP</span>
-          </div>
+      {/* template preview */}
+      <div className="mx-auto mt-8 max-w-[560px] overflow-hidden rounded-xl border border-border shadow-e1">
+        <div className="flex items-center gap-2 border-b border-divider bg-secondary/60 px-4 py-2">
+          <Icon name="table_chart" size={16} className="text-navy" />
+          <span className="text-[12px] font-bold text-navy">calls_template.csv</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[11px]">
+            <thead>
+              <tr className="bg-wash/60">
+                {TEMPLATE_COLUMNS.map((col) => (
+                  <th key={col} className={`whitespace-nowrap px-3 py-2 font-bold ${col === "audio_url" ? "text-primary" : "text-body"}`}>{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-t border-divider text-faint">
+                <td className="px-3 py-2">Acme Corp</td>
+                <td className="px-3 py-2">Renewals Q3</td>
+                <td className="px-3 py-2">P. Sharma</td>
+                <td className="px-3 py-2">Voice</td>
+                <td className="px-3 py-2">Agent</td>
+                <td className="whitespace-nowrap px-3 py-2 font-mono text-primary">https://…/call-8842.mp3</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
+      <p className="mx-auto mt-2 max-w-[560px] text-center text-[11.5px] text-faint">
+        No need to upload audio files — just make sure each <span className="font-semibold text-body">audio_url</span> is reachable and Claralens pulls the recording.
+      </p>
 
       {/* dropzone */}
       <div onClick={() => toast("File picker (prototype)", "upload_file")} className="mx-auto mt-6 max-w-[560px] cursor-pointer rounded-2xl border-2 border-dashed border-secondary bg-wash/50 px-6 py-6 text-center hover:bg-wash">
-        <p className="text-[13px] font-semibold text-faint">Only ZIP files supported</p>
-        <p className="mt-1 text-[13.5px] text-body">Drag and drop your files here or <span className="font-bold text-primary underline">Choose a file</span></p>
+        <p className="text-[13px] font-semibold text-faint">CSV or XLSX sheet — no audio files needed</p>
+        <p className="mt-1 text-[13.5px] text-body">Drag and drop your sheet here or <span className="font-bold text-primary underline">Choose a file</span></p>
       </div>
 
       <div className="mt-5 text-center">
-        <button onClick={() => toast("ZIP uploaded — validating & adding to batch (prototype)", "check")} className="inline-flex h-[42px] items-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-white shadow-e1 hover:opacity-90">
-          <Icon name="upload" size={18} />Upload Zip File
+        <button onClick={() => toast("Sheet uploaded — fetching audio from URLs & adding to batch (prototype)", "check")} className="inline-flex h-[42px] items-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-white shadow-e1 hover:opacity-90">
+          <Icon name="upload" size={18} />Upload Sheet
         </button>
       </div>
 
       {/* instructions */}
       <div className="relative mt-10 rounded-2xl border border-border px-5 pb-4 pt-6">
         <span className="absolute -top-2.5 left-4 bg-card px-2 text-[12px] font-semibold text-body">Instructions</span>
-        <p className="mb-4 text-[12px] text-faint">The sheet tells Claralens which recording is which.</p>
+        <p className="mb-4 text-[12px] text-faint">The sheet tells Claralens which recording is which, and where to find it.</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {UPLOAD_STEPS.map(([icon, text], i) => (
             <div key={i} className="flex items-start gap-2.5">
